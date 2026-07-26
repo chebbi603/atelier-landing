@@ -5,6 +5,7 @@
 @layer components {
   .hero {
     position: relative;
+    z-index: 1;
     width: 100%;
     height: 100vh;
     overflow: hidden;
@@ -163,39 +164,6 @@
      persistent compositor layer, unlike the one-shot load-reveal elements above. */
   .hero-ui-viewport-wrapper {
     will-change: transform, filter, opacity;
-  }
-
-  /* --- Flat Left-Aligned Line-Masking Statement Reveal --- */
-  .hero-statement-viewport-wrapper {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 30;
-    pointer-events: none;
-    transform-origin: center center;
-    will-change: transform, opacity;
-  }
-
-  .hero-statement-wrapper {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0 1.5rem;
-    text-align: left;
-    pointer-events: none;
-    will-change: transform, opacity;
-  }
-
-  .statement-line {
-    will-change: transform, opacity;
-    display: block;
-    text-shadow: none !important;
-    filter: none !important;
   }
 
   @media (max-width: 640px) {

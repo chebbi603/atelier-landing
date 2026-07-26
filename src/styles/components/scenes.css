@@ -1,0 +1,136 @@
+/* ==========================================
+   STREAMLINED SCENES & NARRATIVE STYLES
+   ========================================== */
+
+@layer components {
+  .section-viewport {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+    border-t: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Scene One begins immediately from the hero's lower edge — no hard seam. */
+  .section-viewport--seamless {
+    border-top: none;
+  }
+
+  /* --- Scene One: The Gap --- */
+  .title-gap-word {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: clamp(2.6rem, 9.5vw, 7rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  /* Starts sharp and fully legible; scrolls into a dissolve, not a resolve. */
+  .gap-phrase-unstable {
+    color: rgba(255, 255, 255, 0.95);
+    opacity: 1;
+    filter: blur(0px);
+    will-change: opacity, filter;
+  }
+
+  .gap-phrase-resolved {
+    color: #ffffff;
+  }
+
+  /* --- Scene Two: Minimal Gantt-style timeline — one row per step, so bars
+     never share a lane and can't overlap each other. --- */
+  .gantt-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .gantt-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .gantt-row {
+      grid-template-columns: 200px 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .gantt-track-col {
+    position: relative;
+    height: 34px;
+  }
+
+  .gantt-track {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-50%);
+  }
+
+  .gantt-bar {
+    position: absolute;
+    top: 50%;
+    height: 28px;
+    width: 0%;
+    transform: translateY(-50%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 0;
+  }
+
+  @media (min-width: 768px) {
+    .gantt-bar {
+      height: 34px;
+    }
+  }
+
+  .gantt-bar.is-final {
+    border-color: var(--color-accent-lime);
+    background: rgba(243, 255, 11, 0.12);
+    box-shadow: 0 0 16px rgba(243, 255, 11, 0.35);
+  }
+
+  .gantt-label {
+    font-family: var(--font-heading);
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .gantt-label.is-final {
+    color: var(--color-accent-lime);
+  }
+
+  /* --- Closing: the Atelier wordmark, echoed as a quiet fade, not an interactive object --- */
+  .closing-slash {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    z-index: 0;
+    width: 85vw;
+    height: auto;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gap-phrase-unstable,
+    .gantt-bar {
+      transition: none !important;
+    }
+  }
+}

@@ -2,15 +2,14 @@ import React, { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 
 const navStamps = [
-  { label: 'HOME', href: '#' },
-  { label: 'PROJECTS', href: '#projects' },
-  { label: 'ABOUT', href: '#about' },
+  { label: 'WORK', href: '#work' },
+  { label: 'APPROACH', href: '#approach' },
   { label: 'CONTACT', href: '#contact' },
 ];
 
 export default function Navbar({ isPreloaded = false, isLightSurging = false }) {
   const navRef = useRef(null);
-  const [activeStamp, setActiveStamp] = useState('HOME');
+  const [activeStamp, setActiveStamp] = useState('WORK');
 
   useEffect(() => {
     if (!isPreloaded) return;
@@ -33,7 +32,37 @@ export default function Navbar({ isPreloaded = false, isLightSurging = false }) 
       );
     }, navRef);
 
-    return () => ctx.revert();
+    // Section Observer for Active Nav Highlight
+    const sectionIds = ['work', 'approach', 'contact'];
+    const sectionElements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const observerCallback = (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const match = navStamps.find(
+            (stamp) => stamp.href === `#${entry.target.id}`
+          );
+          if (match) {
+            setActiveStamp(match.label);
+          }
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(observerCallback, {
+      root: null,
+      rootMargin: '-30% 0px -40% 0px',
+      threshold: 0.1,
+    });
+
+    sectionElements.forEach((el) => observer.observe(el));
+
+    return () => {
+      ctx.revert();
+      observer.disconnect();
+    };
   }, [isPreloaded]);
 
   const activeColor = 'text-[#F3FF0B]';
@@ -44,9 +73,9 @@ export default function Navbar({ isPreloaded = false, isLightSurging = false }) 
       ref={navRef}
       className="navbar fixed top-0 left-0 right-0 z-50 flex items-start justify-between px-6 md:px-14 py-6 md:py-8 pointer-events-auto"
     >
-      {/* Brand Logo - Untouched */}
+      {/* Brand Logo */}
       <a
-        href="#"
+        href="#top"
         className="nav-brand flex items-center transition-opacity duration-300 hover:opacity-85 opacity-0"
         aria-label="Atelier Home"
       >
@@ -57,7 +86,7 @@ export default function Navbar({ isPreloaded = false, isLightSurging = false }) 
         />
       </a>
 
-      {/* Right-Aligned Vertical Scroll Stamps matching reference screenshot */}
+      {/* Right-Aligned Vertical Scroll Stamps */}
       <div className="nav-right flex flex-col items-end gap-1 text-right select-none font-['Clash_Grotesk_Variable',sans-serif]">
         {navStamps.map((stamp) => {
           const isActive = activeStamp === stamp.label;

@@ -1,4 +1,4 @@
-# Atelier — Website Content Inventory
+# Atelier — Website Content & Narrative Inventory
 
 This document is a content-only inventory of the landing page: every piece of copy currently on the site, where it lives, and the tone it's written in. It's meant as a reference for writing or revising copy — no code knowledge needed. Section order below matches the page from top to bottom.
 
@@ -6,21 +6,19 @@ This document is a content-only inventory of the landing page: every piece of co
 
 ---
 
-## Page Structure (top to bottom)
+## Page Architecture (One Continuous Composition)
 
 1. Preloader (loading screen)
-2. Navbar
-3. Hero
-4. Features ("Capabilities")
-5. Workflow ("Workflow Architecture")
-6. Metrics (stats)
-7. Footer
+2. Navbar (`WORK`, `APPROACH`, `CONTACT`)
+3. Hero (Atmospheric WebGL Dithering + Centerpiece Slash + Scroll Statement) — shares its live shader as a single fixed background running behind every section below
+4. **Scene One** (`[ 01 // ATELIER ]`) — NOT AN AI DEMO. A SYSTEM PEOPLE CAN USE TOMORROW. Then, in the same scene: WE STAY WITH IT. (Merged — was two separate scenes; `#work` and `#approach` are both anchors within this one section now.)
+5. **Closing Contact Scene** — HAVE WORK THAT SHOULD NOT BREAK? (Footer lives inside this scene, exactly like the hero's own footer overlay — there is no separate trailing footer section.)
 
 ---
 
 ## 1. Preloader
 
-Brief loading animation (a bar that fills, skews into a diagonal slash, and morphs from white to neon yellow) before the site reveals itself. No copy — visual only.
+Brief loading animation before the site reveals itself. Visual only.
 
 ---
 
@@ -29,113 +27,52 @@ Brief loading animation (a bar that fills, skews into a diagonal slash, and morp
 **Brand:** Atelier (logo image, `aria-label="Atelier Home"`)
 
 **Nav links:**
-- HOME
-- PROJECTS
-- ABOUT
-- CONTACT
-
-*(Note: all nav links currently point to placeholder anchors — `#`, `#projects`, `#about`, `#contact` — not real routes yet.)*
+- WORK (`#work`)
+- APPROACH (`#approach`)
+- CONTACT (`#contact`)
 
 ---
 
 ## 3. Hero
 
 ### Main title
-> **We Put** [AI icon] [Arrow icon] **Work**
-
-Reads as "We Put AI → Work" with icons standing in for words.
+> **WE PUT** [AI icon] [Arrow icon] **TO WORK.**
 
 ### Subtitle
-> Atelier works alongside your team to ship AI systems that create measurable operational value.
+> Atelier builds AI systems around the work that already matters.
 
-### Cycling tagline
-A short phrase beneath the subtitle that rotates every 4.5 seconds between:
-1. "From hard problem to working system."
-2. "Critical workflows into reliable AI operations."
+### Static line
+> From a hard problem to a working system.
 
-### Scroll-reveal statement
-A large two-line statement that animates in as the user scrolls through the hero:
-> WE TRANSFORM HEAVY OPERATIONAL WORKLOADS
-> **INTO RELIABLE AI SYSTEMS.** *(second line in neon yellow)*
+### On scroll
+The mid-scroll statement text was removed — scrolling now just zooms through the centerpiece slash quickly (short pin, `+=60%`) and releases straight into Scene One, instead of holding on a second block of copy.
 
 ### CTA buttons
-- **"Start a conversation"** — primary button
-- **"Who are we"** — secondary/outline button
-
-*(Both currently link to `#` — placeholder, no real destination yet.)*
-
-### Interactive slash slideshow
-A hover-expandable visual element cycling through 3 slide images every 3.8 seconds (`slide-1.png`, `slide-2.png`, `slide-3.png` — no accompanying copy, image content not inspected).
+- **"START A CONVERSATION ↗"** — primary button (configurable contact destination)
+- **"HOW WE WORK ↗"** — secondary button (scrolls to `#approach`)
 
 ---
 
-## 4. Features — "Built for Critical Operations"
+## 4. Scene One — The Gap + The Route (merged)
 
-**Eyebrow tag:** `[ 01 // CAPABILITIES ]`
-**Heading:** Built for Critical Operations
+**Eyebrow tag:** `[ 01 // ATELIER ]`
+**Statement (withheld):** NOT AN AI DEMO. *(never fully resolves — recedes as the second phrase takes over)*
+**Statement (resolved):** A SYSTEM PEOPLE CAN USE TOMORROW. *("TOMORROW." scrubs to neon lime on scroll)*
+**Small copy:** Built around real people, real tools, and the decisions that make work move.
 
-**Intro line:**
-> We build production AI systems designed to take full ownership of heavy operational workloads with total reliability.
-
-**Four feature cards:**
-
-| # | Title | Description |
-|---|-------|-------------|
-| 01 | Autonomous Reasoning | Deep multi-step cognitive architecture built for complex enterprise domain workflows. |
-| 02 | Real-Time Speed | Sub-second response times across distributed vector indexes and model routing. |
-| 03 | Deterministic Safety | Rigorous guardrails and verification layers preventing hallucinations and edge failures. |
-| 04 | System Integration | Native connectors into your existing infrastructure, data stores, and APIs. |
+**Lead line (`#approach` anchor, same scene):** WE STAY WITH IT.
+**Route (no step numbers/labels, last line resolved to lime):**
+- Find the point of failure.
+- Build the right thing.
+- Make it hold.
 
 ---
 
-## 5. Workflow — "How Atelier Operates"
+## 5. Closing Contact Scene
 
-**Eyebrow tag:** `[ 02 // WORKFLOW ARCHITECTURE ]`
-**Heading:** How Atelier Operates
+**Heading:** HAVE WORK THAT SHOULD NOT BREAK?
+**CTA:** LET'S TALK. ↗ *(large typographic link, not a boxed button — links to `siteConfig.contactDestination`)*
 
-**Three workflow steps:**
-
-| # | Title | Description |
-|---|-------|-------------|
-| 01 | Data Ingestion & Mapping | Connecting unstructured enterprise telemetry, docs, and databases into a structured knowledge layer. |
-| 02 | Model Orchestration | Routing tasks to specialized neural models and deterministic logic engines for max precision. |
-| 03 | Action & Verification | Executing automated API actions with human-in-the-loop fallback and instant audit logging. |
-
----
-
-## 6. Metrics
-
-Four stat tiles, no section heading currently:
-
-| Value | Label |
-|-------|-------|
-| 99.98% | System Uptime SLA |
-| 4.2x | Workflow Throughput |
-| <250ms | Latency Guarantee |
-| $14M+ | Value Generated |
-
----
-
-## 7. Footer
-
-- **Location:** ATELIER - PARIS
-- **Live clock:** `[ • HH : MM : SS ]` (updates every second, real-time)
-- **Social link:** LINKEDIN → `https://linkedin.com` *(placeholder URL — not an account-specific link yet)*
-
-The footer also appears as a lightweight inline version pinned to the bottom of the Hero section during the initial view.
-
----
-
-## Tone & Voice
-
-- **Register:** professional, technical, confident — enterprise B2B, not casual.
-- **Vocabulary:** leans on technical/ops language — "autonomous reasoning," "deterministic safety," "orchestration," "audit logging," "SLA."
-- **Rhythm:** short, punchy headlines and eyebrow tags (often all-caps or bracketed like `[ 01 // CAPABILITIES ]`) paired with longer, precise descriptive sentences.
-- **Recurring theme:** transforming "heavy operational workloads" into "reliable AI systems" — this exact framing repeats across the hero statement, subtitle, and features intro, so it reads as the core value proposition.
-- No filler or lorem-ipsum copy anywhere — everything currently on the page is finished, intentional copy.
-
-## Known Placeholders (things a content pass may want to resolve)
-
-- All nav links and both hero CTA buttons point to `#` (no real destinations/routes yet).
-- Footer LinkedIn link is a generic `https://linkedin.com`, not a real profile/company URL.
-- Metrics section has no heading/eyebrow tag, unlike Features and Workflow — may be intentional or missing.
+**Footer (embedded in this scene):**
+- **Location:** Configurable via `siteConfig.locationLabel` (Default: `ATELIER — PARIS`)
+- **Social link:** LINKEDIN ↗ (Configurable via `siteConfig.linkedinUrl`)

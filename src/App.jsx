@@ -1,14 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Preloader from './components/Preloader/Preloader';
 import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
-import FeaturesSection from './components/Content/FeaturesSection';
-import WorkflowSection from './components/Content/WorkflowSection';
-import MetricsSection from './components/Content/MetricsSection';
-import Footer from './components/Footer/Footer';
+import DitheringShader from './components/DitheringShader';
+import SectionOneGap from './components/Content/SectionOneGap';
+import ClosingContact from './components/Content/ClosingContact';
 import './styles/index.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -18,6 +17,10 @@ export default function App() {
   const [showPreloader, setShowPreloader] = useState(true);
   const [isButtonHovered, setIsButtonHovered] = useState(false);
   const [lenisInstance, setLenisInstance] = useState(null);
+  // Shared atmosphere state: one WebGL canvas behind the whole page, driven by
+  // every scene's own scroll progress so the hero's haze/grain reads as one
+  // continuous material rather than a per-section background swap.
+  const scrollProgressRef = useRef(0);
 
   useEffect(() => {
     // Initialize Lenis Smooth Scroll with custom cubic-bezier easing
@@ -40,8 +43,7 @@ export default function App() {
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
-    // Layout can shift after initial mount (images/fonts loading in), which desyncs
-    // pinned/scrubbed ScrollTrigger math (e.g. Hero's `end: '+=180%'`) — refresh to resync.
+    // Layout can shift after initial mount — refresh to resync.
     const handleLoad = () => ScrollTrigger.refresh();
     window.addEventListener('load', handleLoad);
 
@@ -67,6 +69,33 @@ export default function App() {
     }
   }, [isPreloaded, lenisInstance]);
 
+  useEffect(() => {
+    if (!isPreloaded) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      scrollProgressRef.current = 0.4;
+      return;
+    }
+
+    // Single continuous atmosphere curve for the whole below-hero page —
+    // one ScrollTrigger instead of one per section, picking up right where
+    // Hero's own pin leaves off (1.0) and easing back open toward Closing.
+    const trigger = ScrollTrigger.create({
+      trigger: '#work',
+      start: 'top top',
+      endTrigger: '#contact',
+      end: 'bottom bottom',
+      scrub: 0.5,
+      onUpdate: (self) => {
+        scrollProgressRef.current = gsap.utils.interpolate(1.0, 0.2, self.progress);
+      },
+    });
+
+    return () => trigger.kill();
+  }, [isPreloaded]);
+
   const handlePreloaderComplete = () => {
     setIsPreloaded(true);
     setTimeout(() => {
@@ -76,16 +105,26 @@ export default function App() {
 
   return (
     <div className="page bg-black text-white selection:bg-[#F3FF0B] selection:text-black">
+      {/* Shared atmosphere layer: fixed full-page, sits behind every section */}
+      <div className="atmosphere-layer fixed inset-0 z-0 pointer-events-none">
+        <DitheringShader
+          isHovered={isButtonHovered}
+          isPreloaded={isPreloaded}
+          scrollProgressRef={scrollProgressRef}
+        />
+      </div>
+
       {showPreloader && <Preloader onComplete={handlePreloaderComplete} />}
       <Navbar isPreloaded={isPreloaded} isLightSurging={isButtonHovered} />
-      <Hero isPreloaded={isPreloaded} onHoverChange={setIsButtonHovered} />
-      
-      {/* Content sections for testing scroll zoom-through transition */}
-      <FeaturesSection />
-      <WorkflowSection />
-      <MetricsSection />
-      
-      <Footer isPreloaded={isPreloaded} />
+      <Hero
+        isPreloaded={isPreloaded}
+        onHoverChange={setIsButtonHovered}
+        scrollProgressRef={scrollProgressRef}
+      />
+
+      {/* Restructured Below-Hero Architecture — all share the atmosphere layer above */}
+      <SectionOneGap isPreloaded={isPreloaded} />
+      <ClosingContact onHoverChange={setIsButtonHovered} isPreloaded={isPreloaded} />
     </div>
   );
 }

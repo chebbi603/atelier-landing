@@ -17,6 +17,7 @@
 @import './components/navbar.css';
 @import './components/hero.css';
 @import './components/footer.css';
+@import './components/scenes.css';
 
 /* 5. Tailwind CSS v4 Utilities (Placed last so Tailwind classes override defaults) */
 @import "tailwindcss";

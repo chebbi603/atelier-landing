@@ -1,24 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { MapPin, ArrowUpRight } from '@phosphor-icons/react';
+import siteConfig from '../../config/siteConfig';
 
 export default function Footer({ isPreloaded = false, isHeroFooter = false }) {
-  const [timeStr, setTimeStr] = useState('');
   const footerRef = useRef(null);
-
-  useEffect(() => {
-    const updateClock = () => {
-      const now = new Date();
-      const hrs = String(now.getHours()).padStart(2, '0');
-      const mins = String(now.getMinutes()).padStart(2, '0');
-      const secs = String(now.getSeconds()).padStart(2, '0');
-      setTimeStr(`${hrs} : ${mins} : ${secs}`);
-    };
-
-    updateClock();
-    const interval = setInterval(updateClock, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     if (!isPreloaded) return;
@@ -55,18 +41,13 @@ export default function Footer({ isPreloaded = false, isHeroFooter = false }) {
         {/* Left Item */}
         <div className="footer-item flex items-center gap-1.5 whitespace-nowrap opacity-0">
           <MapPin size={13} weight="fill" className="text-white/40" />
-          <span>ATELIER - PARIS</span>
-        </div>
-
-        {/* Clock - Always in exact geometric center */}
-        <div className="footer-clock sm:absolute sm:left-1/2 sm:-translate-x-1/2 font-mono text-white/75 whitespace-nowrap tracking-widest opacity-0 my-0.5 sm:my-0">
-          [&nbsp;<span className="live-pulse-dot text-[#F3FF0B] inline-block animate-pulse">•</span>&nbsp;{timeStr || '00 : 00 : 00'}&nbsp;]
+          <span>{siteConfig.locationLabel}</span>
         </div>
 
         {/* Right Item */}
         <div className="footer-socials flex items-center gap-6 opacity-0">
           <a
-            href="https://linkedin.com"
+            href={siteConfig.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="footer-link inline-flex items-center gap-1 text-white/70 hover:text-white transition-colors duration-200"
