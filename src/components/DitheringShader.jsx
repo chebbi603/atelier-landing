@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { memo, useRef, useEffect } from 'react';
 
 const vertexShaderSource = `
   attribute vec2 a_position;
@@ -19,6 +19,7 @@ const fragmentShaderSource = `
   uniform float u_mouseSpeed; // speed magnitude (0..1)
   uniform float u_hover;      // button hover light accentuation (0..1)
   uniform float u_introLight; // intro light level (0.15 -> 1.0)
+  uniform float u_scrollDarken; // scroll darkening intensity (0..1)
 
   // Curated color palette
   const vec3 COL_BLACK = vec3(0.001, 0.002, 0.004);
@@ -114,9 +115,11 @@ const fragmentShaderSource = `
     float sourceGlow = exp(-length(trUV) * 1.3) * (0.35 + hoverGlow) * u_introLight;
     float finalLight = (rayPattern * falloff * hoverRayIntensity * u_introLight + sourceGlow) * 1.05;
 
-    // --- Interactive Darkening & Shadow Density ---
+    // --- Interactive Darkening (Mouse + Scroll Darkening) ---
     float shadowDarkening = mouseField * (0.35 + u_mouseSpeed * 0.65);
-    finalLight = mix(finalLight, finalLight * 0.2, shadowDarkening * 0.7);
+    float scrollDarkening = clamp(u_scrollDarken * 1.2, 0.0, 1.0);
+
+    finalLight = mix(finalLight, finalLight * 0.15, shadowDarkening * 0.7 + scrollDarkening * 0.85);
     finalLight = clamp(finalLight, 0.0, 1.0);
 
     // --- Color Palette Mapping ---
@@ -126,8 +129,10 @@ const fragmentShaderSource = `
     vec3 color = mix(COL_BLACK, COL_TEAL, tTeal);
     color = mix(color, COL_SAGE, tSage);
 
+    // Smoothly blend to ambient black on scroll darkening
+    color = mix(color, COL_BLACK * 0.3, scrollDarkening * 0.85);
+
     // --- Zero-Flicker Smooth Continuous Film Grain Drift ---
-    // Smooth Hermite-interpolated noise (noise vs discrete hash) eliminates all pixel flickering
     float tSlow = u_time * 0.06;
     vec2 grainCoord = gl_FragCoord.xy * 0.75;
 
@@ -137,7 +142,6 @@ const fragmentShaderSource = `
     float grainPattern = g1 * 0.65 + g2 * 0.35;
     float grainIntensity = 0.22 + shadowDarkening * 0.07;
 
-    // Multiplicative & additive grain blend for silky non-flickering film texture
     color = color * (1.0 + grainPattern * grainIntensity * 1.3) + vec3(grainPattern * grainIntensity * 0.3);
     color *= (1.0 - shadowDarkening * 0.12);
 
@@ -169,7 +173,7 @@ function createProgram(gl, vs, fs) {
   return program;
 }
 
-export default function DitheringShader({ isHovered = false, isPreloaded = false }) {
+function DitheringShader({ isHovered = false, isPreloaded = false, scrollProgressRef }) {
   const canvasRef = useRef(null);
   const animRef = useRef(null);
   const hoverRef = useRef(isHovered);
@@ -211,6 +215,7 @@ export default function DitheringShader({ isHovered = false, isPreloaded = false
     const uMouseSpeedLoc = gl.getUniformLocation(program, 'u_mouseSpeed');
     const uHoverLoc = gl.getUniformLocation(program, 'u_hover');
     const uIntroLightLoc = gl.getUniformLocation(program, 'u_introLight');
+    const uScrollDarkenLoc = gl.getUniformLocation(program, 'u_scrollDarken');
 
     // Physics State
     const mouseState = {
@@ -223,6 +228,7 @@ export default function DitheringShader({ isHovered = false, isPreloaded = false
       speed: 0,
       hoverVal: 0.0,
       introLightVal: 0.15,
+      scrollDarkenVal: 0.0,
     };
 
     const onMouseMove = (e) => {
@@ -240,8 +246,14 @@ export default function DitheringShader({ isHovered = false, isPreloaded = false
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
+    let resizeTimeout;
+    const handleResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(resize, 150);
+    };
+
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', handleResize);
     const t0 = performance.now();
 
     const render = () => {
@@ -268,6 +280,10 @@ export default function DitheringShader({ isHovered = false, isPreloaded = false
       const targetIntro = preloadedRef.current ? 1.0 : 0.15;
       mouseState.introLightVal += (targetIntro - mouseState.introLightVal) * 0.035;
 
+      // Lerp scroll darken level
+      const targetScroll = scrollProgressRef?.current ?? 0;
+      mouseState.scrollDarkenVal += (targetScroll - mouseState.scrollDarkenVal) * 0.08;
+
       gl.useProgram(program);
       gl.enableVertexAttribArray(aPos);
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -280,6 +296,7 @@ export default function DitheringShader({ isHovered = false, isPreloaded = false
       gl.uniform1f(uMouseSpeedLoc, mouseState.speed);
       gl.uniform1f(uHoverLoc, mouseState.hoverVal);
       gl.uniform1f(uIntroLightLoc, mouseState.introLightVal);
+      gl.uniform1f(uScrollDarkenLoc, mouseState.scrollDarkenVal);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       animRef.current = requestAnimationFrame(render);
@@ -289,7 +306,8 @@ export default function DitheringShader({ isHovered = false, isPreloaded = false
 
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(resizeTimeout);
       if (animRef.current) cancelAnimationFrame(animRef.current);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
@@ -311,3 +329,5 @@ export default function DitheringShader({ isHovered = false, isPreloaded = false
     />
   );
 }
+
+export default memo(DitheringShader);

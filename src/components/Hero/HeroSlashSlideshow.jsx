@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 
 const slideImages = [
   './slides/slide-1.png',
@@ -6,7 +6,11 @@ const slideImages = [
   './slides/slide-3.png',
 ];
 
-export default function HeroSlashSlideshow({ isHovered, onHoverChange, isScrolling = false }) {
+export default memo(function HeroSlashSlideshow({
+  isHovered,
+  onHoverChange,
+  isScrolling = false,
+}) {
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
@@ -27,7 +31,7 @@ export default function HeroSlashSlideshow({ isHovered, onHoverChange, isScrolli
 
   return (
     <div
-      className={`hero-slash-container hero-center-slash ${isHovered && !isScrolling ? 'is-hovered' : ''}`}
+      className={`hero-slash-container hero-center-slash ${isHovered && !isScrolling ? 'is-hovered' : ''} ${isScrolling ? 'is-scroll-active' : ''}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       style={{ pointerEvents: isScrolling ? 'none' : 'auto' }}
@@ -49,4 +53,4 @@ export default function HeroSlashSlideshow({ isHovered, onHoverChange, isScrolli
       </div>
     </div>
   );
-}
+});

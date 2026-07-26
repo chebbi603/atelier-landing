@@ -11,6 +11,9 @@ export default function Preloader({ onComplete }) {
     if (isAnimatedRef.current) return;
     isAnimatedRef.current = true;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const d = (value) => (prefersReducedMotion ? 0.01 : value);
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
 
@@ -20,7 +23,7 @@ export default function Preloader({ onComplete }) {
         { scaleY: 0 },
         {
           scaleY: 1,
-          duration: 1.1,
+          duration: d(1.1),
           ease: 'power2.inOut',
           transformOrigin: 'bottom center',
         }
@@ -31,7 +34,7 @@ export default function Preloader({ onComplete }) {
         barWrapperRef.current,
         {
           skewX: -35,
-          duration: 0.7,
+          duration: d(0.7),
           ease: 'power3.out',
         },
         '-=0.3'
@@ -43,7 +46,7 @@ export default function Preloader({ onComplete }) {
         {
           backgroundColor: '#F3FF0B',
           boxShadow: '0 0 35px rgba(243, 255, 11, 0.6)',
-          duration: 0.6,
+          duration: d(0.6),
           ease: 'power2.out',
         },
         '-=0.5'
@@ -52,9 +55,9 @@ export default function Preloader({ onComplete }) {
       // 4. Preloader overlay fades out cleanly (no blur/scale distortion)
       tl.to(containerRef.current, {
         opacity: 0,
-        duration: 0.85,
+        duration: d(0.85),
         ease: 'power2.inOut',
-        delay: 0.15,
+        delay: prefersReducedMotion ? 0 : 0.15,
         onStart: () => {
           if (onComplete) onComplete();
         },
@@ -66,7 +69,12 @@ export default function Preloader({ onComplete }) {
       });
     }, containerRef);
 
-    return () => {};
+    return () => {
+      ctx.revert();
+      // Reset the guard so StrictMode's dev-only mount→cleanup→mount cycle re-creates
+      // the timeline on the second (real) mount instead of getting stuck skipped.
+      isAnimatedRef.current = false;
+    };
   }, []);
 
   return (

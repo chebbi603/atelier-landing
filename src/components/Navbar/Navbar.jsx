@@ -15,6 +15,8 @@ export default function Navbar({ isPreloaded = false, isLightSurging = false }) 
   useEffect(() => {
     if (!isPreloaded) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.nav-brand, .nav-stamp-item',
@@ -23,9 +25,9 @@ export default function Navbar({ isPreloaded = false, isLightSurging = false }) 
           opacity: 1,
           filter: 'blur(0px)',
           y: 0,
-          stagger: 0.06,
-          duration: 1.1,
-          delay: 0.1,
+          stagger: prefersReducedMotion ? 0 : 0.06,
+          duration: prefersReducedMotion ? 0.01 : 1.1,
+          delay: prefersReducedMotion ? 0 : 0.1,
           ease: 'power4.out',
         }
       );

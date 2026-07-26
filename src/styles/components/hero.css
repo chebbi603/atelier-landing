@@ -93,6 +93,13 @@
     box-shadow: 0 0 60px rgba(243, 255, 11, 0.65), inset 0 0 30px rgba(243, 255, 11, 0.3);
   }
 
+  /* Pause the ambient pulse during the scroll-driven zoom takeover — the frame is
+     visually irrelevant at that point (GSAP scales it to 160x), so keep the CSS
+     keyframe from running uselessly in the background while scrolling. */
+  .hero-slash-container.is-scroll-active .hero-slash-frame {
+    animation-play-state: paused;
+  }
+
   @media (min-width: 768px) {
     .hero-slash-container:hover .hero-slash-frame,
     .hero-slash-container.is-hovered .hero-slash-frame {
@@ -137,23 +144,7 @@
     opacity: 1;
     transform: translate(-50%, -50%) scale(1.03);
   }
-
-  /* Overlay gradient tint over slash slideshow */
-  .hero-slash-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.5) 100%);
-    pointer-events: none;
-    z-index: 2;
-    opacity: 0;
-    transition: opacity 500ms ease;
-  }
-
-  .hero-slash-container:hover .hero-slash-overlay,
-  .hero-slash-container.is-hovered .hero-slash-overlay {
-    opacity: 0.15;
-  }
-
+  
   /* --- Subtle Blur Target Classes for Surrounding Hero Elements --- */
   .hero-blur-target {
     transition: filter 500ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -163,9 +154,48 @@
   }
 
   .hero-blur-target.is-slashed {
-    filter: blur(3.5px) brightness(0.85);
+    filter: blur(3.5px);
     opacity: 0.7;
     transform: scale(0.99);
+  }
+
+  /* Scroll-scrub driven every frame while scrolling (scale/blur/opacity) — worth the
+     persistent compositor layer, unlike the one-shot load-reveal elements above. */
+  .hero-ui-viewport-wrapper {
+    will-change: transform, filter, opacity;
+  }
+
+  /* --- Flat Left-Aligned Line-Masking Statement Reveal --- */
+  .hero-statement-viewport-wrapper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 30;
+    pointer-events: none;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+
+  .hero-statement-wrapper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 1.5rem;
+    text-align: left;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .statement-line {
+    will-change: transform, opacity;
+    display: block;
+    text-shadow: none !important;
+    filter: none !important;
   }
 
   @media (max-width: 640px) {
@@ -173,6 +203,12 @@
       bottom: 40px;
       left: var(--container-px-mobile);
       right: var(--container-px-mobile);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slash-frame {
+      animation: none !important;
     }
   }
 }

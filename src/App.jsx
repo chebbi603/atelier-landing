@@ -40,8 +40,23 @@ export default function App() {
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
+    // Layout can shift after initial mount (images/fonts loading in), which desyncs
+    // pinned/scrubbed ScrollTrigger math (e.g. Hero's `end: '+=180%'`) — refresh to resync.
+    const handleLoad = () => ScrollTrigger.refresh();
+    window.addEventListener('load', handleLoad);
+
+    let resizeTimeout;
+    const handleResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => ScrollTrigger.refresh(), 200);
+    };
+    window.addEventListener('resize', handleResize);
+
     return () => {
       gsap.ticker.remove(updateTicker);
+      window.removeEventListener('load', handleLoad);
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(resizeTimeout);
       lenis.destroy();
     };
   }, []);

@@ -23,6 +23,8 @@ export default function Footer({ isPreloaded = false, isHeroFooter = false }) {
   useEffect(() => {
     if (!isPreloaded) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.footer-divider, .footer-content > *',
@@ -31,9 +33,9 @@ export default function Footer({ isPreloaded = false, isHeroFooter = false }) {
           opacity: 1,
           filter: 'blur(0px)',
           y: 0,
-          stagger: 0.1,
-          duration: 1.2,
-          delay: 0.4,
+          stagger: prefersReducedMotion ? 0 : 0.1,
+          duration: prefersReducedMotion ? 0.01 : 1.2,
+          delay: prefersReducedMotion ? 0 : 0.4,
           ease: 'power4.out',
         }
       );
