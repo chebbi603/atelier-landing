@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
 import Button from '../ui/Button';
 import Footer from '../Footer/Footer';
@@ -6,6 +6,19 @@ import siteConfig from '../../config/siteConfig';
 
 export default function ClosingContact({ onHoverChange, isPreloaded }) {
   const sectionRef = useRef(null);
+  const [mousePos, setMousePos] = useState({ x: 50, y: 50, isHovered: false });
+
+  const handleMouseMove = (e) => {
+    if (!sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setMousePos({ x, y, isHovered: true });
+  };
+
+  const handleMouseLeave = () => {
+    setMousePos((prev) => ({ ...prev, isHovered: false }));
+  };
 
   useEffect(() => {
     // Wait for the preloader to clear and the hero's pin to settle — creating
@@ -17,8 +30,39 @@ export default function ClosingContact({ onHoverChange, isPreloaded }) {
     const t = (seconds) => (prefersReducedMotion ? seconds * 0.02 : seconds);
 
     const ctx = gsap.context(() => {
-      // Entrance reveal — identical blur/rise treatment to the hero's own
-      // title reveal, just triggered by scroll-into-view instead of load.
+      // 1. Parallax depth scrub for the background Atelier wordmark
+      gsap.fromTo(
+        '.closing-slash',
+        { yPercent: -62 },
+        {
+          yPercent: -38,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.5,
+          },
+        }
+      );
+
+      // 2. Parallax rise scrub for the bottom-anchored content wrapper
+      gsap.fromTo(
+        '.closing-content-wrapper',
+        { y: 55 },
+        {
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 95%',
+            end: 'bottom bottom',
+            scrub: 0.5,
+          },
+        }
+      );
+
+      // 3. Entrance reveal — identical blur/rise treatment to the hero's title reveal
       gsap.fromTo(
         '.closing-reveal',
         { opacity: 0, filter: 'blur(20px)', y: 45, scale: 0.95 },
@@ -38,10 +82,9 @@ export default function ClosingContact({ onHoverChange, isPreloaded }) {
         }
       );
 
-      // The Atelier wordmark, brought back as a quiet fade — same simple
-      // opacity tween the hero uses for its own centerpiece slash on load.
+      // 4. Base wordmark quiet opacity reveal
       gsap.fromTo(
-        '.closing-slash',
+        '.closing-slash-base',
         { opacity: 0 },
         {
           opacity: 0.18,
@@ -60,14 +103,35 @@ export default function ClosingContact({ onHoverChange, isPreloaded }) {
   }, [isPreloaded]);
 
   return (
-    <section id="contact" ref={sectionRef} className="section-viewport bg-transparent min-h-screen">
-      {/* The Atelier wordmark, quiet and non-interactive here — an echo of the hero's centerpiece. */}
-      <img src="/atelier outline.svg" alt="" aria-hidden="true" className="closing-slash" />
+    <section
+      id="contact"
+      ref={sectionRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="section-viewport bg-transparent min-h-screen relative overflow-hidden"
+    >
+      {/* Quiet background Atelier wordmark with parallax depth */}
+      <img src="/atelier outline.svg" alt="" aria-hidden="true" className="closing-slash closing-slash-base" />
 
-      {/* Bottom-anchored, split left/right — mirrors the hero's own composition exactly. */}
-      <div className="absolute z-10 bottom-[125px] sm:bottom-28 md:bottom-[calc(var(--space-3xl)+32px)] left-6 right-6 md:left-14 md:right-14 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+      {/* Interactive Hover Spotlight with matching parallax depth */}
+      <img
+        src="/atelier outline.svg"
+        alt=""
+        aria-hidden="true"
+        className="closing-slash closing-slash-spotlight"
+        style={{
+          opacity: mousePos.isHovered ? 0.95 : 0,
+          maskImage: `radial-gradient(circle 260px at ${mousePos.x}% ${mousePos.y}%, black 0%, transparent 80%)`,
+          WebkitMaskImage: `radial-gradient(circle 260px at ${mousePos.x}% ${mousePos.y}%, black 0%, transparent 80%)`,
+          transition: 'opacity 0.35s ease',
+          filter: 'drop-shadow(0 0 20px rgba(243, 255, 11, 0.45))',
+        }}
+      />
+
+      {/* Bottom-anchored content wrapper with parallax rise scrub */}
+      <div className="closing-content-wrapper absolute z-10 bottom-[125px] sm:bottom-28 md:bottom-[calc(var(--space-3xl)+32px)] left-6 right-6 md:left-14 md:right-14 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
         <h2 className="closing-reveal font-['Clash_Grotesk_Variable',Georgia,serif] text-[clamp(2.35rem,8.5vw,3.4rem)] font-medium tracking-[-1px] md:tracking-[-1.5px] uppercase text-white leading-[1.05] max-w-[620px]">
-          HAVE WORK THAT SHOULD NOT BREAK?
+          HAVE WORK<br />WORTH RETHINKING?
         </h2>
 
         <div
@@ -76,7 +140,7 @@ export default function ClosingContact({ onHoverChange, isPreloaded }) {
           onMouseLeave={() => onHoverChange?.(false)}
         >
           <Button href={siteConfig.contactDestination} className="w-full">
-            Let&rsquo;s talk
+            LET&rsquo;S TALK
           </Button>
         </div>
       </div>

@@ -13,7 +13,7 @@
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
 
   /* --- Colors --- */
-  --color-bg-primary: #000000;
+  --color-bg-primary: hsl(198, 66%, 7%);
   --color-bg-secondary: #0a0d12;
   --color-text-primary: #ffffff;
   --color-text-secondary: rgba(255, 255, 255, 0.8);

@@ -1,20 +1,28 @@
 import React, { useRef, useEffect } from 'react';
 import gsap from 'gsap';
 
-// A minimal Gantt-style read of the process: one row per step, each bar
-// starting where the previous one is finishing, ending in the durable,
-// "held" state.
-const STEPS = [
-  { text: 'Find the point of failure.', start: 0, width: 46 },
-  { text: 'Build the right thing.', start: 34, width: 50 },
-  { text: 'Make it hold.', start: 66, width: 34 },
+const PROCESS_STEPS = [
+  {
+    step: '01',
+    title: 'SEE THE WORK.',
+    desc: 'We embed with the people doing it and find where time, attention, and decisions get lost.',
+  },
+  {
+    step: '02',
+    title: 'DESIGN THE LOOP.',
+    desc: 'We decide what people should do, what AI should do, and how the two work together.',
+  },
+  {
+    step: '03',
+    title: 'PUT IT TO USE.',
+    desc: 'We build the smallest useful tool, test it in the real setting, and improve it through use.',
+  },
 ];
 
 export default function SectionOneGap({ isPreloaded = false }) {
   const sectionRef = useRef(null);
   const unstableRef = useRef(null);
   const resolvedWordRef = useRef(null);
-  const barRefs = useRef([]);
 
   useEffect(() => {
     // Wait for the preloader to clear and the hero's pin to settle — creating
@@ -31,15 +39,13 @@ export default function SectionOneGap({ isPreloaded = false }) {
         unstableRef.current.style.filter = 'blur(12px)';
       }
       if (resolvedWordRef.current) resolvedWordRef.current.style.color = '#F3FF0B';
-      barRefs.current.forEach((el, i) => el && (el.style.width = `${STEPS[i].width}%`));
       return;
     }
 
     const ctx = gsap.context(() => {
-      // Entrance reveal — identical blur/rise treatment to the hero's own
-      // title reveal, just triggered by scroll-into-view instead of load.
+      // 1. Title items entrance reveal — EXACT MATCH to Hero section speed & effect
       gsap.fromTo(
-        '.gap-reveal',
+        '.gap-title-item',
         { opacity: 0, filter: 'blur(20px)', y: 45, scale: 0.95 },
         {
           opacity: 1,
@@ -57,47 +63,59 @@ export default function SectionOneGap({ isPreloaded = false }) {
         }
       );
 
+      // 2. Subtext & Section elements reveal — EXACT MATCH to Hero subtext animation
+      gsap.fromTo(
+        '.gap-reveal-sub',
+        { opacity: 0, filter: 'blur(14px)', y: 30 },
+        {
+          opacity: 1,
+          filter: 'blur(0px)',
+          y: 0,
+          duration: t(1.1),
+          ease: 'power4.out',
+          stagger: t(0.1),
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 75%',
+            toggleActions: 'play none none none',
+          },
+        }
+      );
+
+      // 3. Workflow numbered steps stagger reveal
+      gsap.fromTo(
+        '.gap-workflow-item',
+        { opacity: 0, filter: 'blur(12px)', y: 35 },
+        {
+          opacity: 1,
+          filter: 'blur(0px)',
+          y: 0,
+          duration: t(1.0),
+          stagger: t(0.15),
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '#approach',
+            start: 'top 80%',
+            toggleActions: 'play none none none',
+          },
+        }
+      );
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top 75%',
-          end: 'bottom 60%',
+          end: 'top 30%',
           scrub: 0.6,
         },
       });
 
-      // "NOT AN AI DEMO." starts sharp and fully legible, then dissolves into
-      // blur as the resolved phrase takes over — a rejection, not a resolve.
+      // Starts sharp and fully legible, then dissolves into blur on scroll
       tl.fromTo(
         unstableRef.current,
         { opacity: 1, filter: 'blur(0px)' },
-        { opacity: 0.15, filter: 'blur(14px)', ease: 'none' },
+        { opacity: 0.15, filter: 'blur(4px)', ease: 'none' },
         0
-      );
-
-      // The resolved phrase's final word scrubs to lime as the system state settles in.
-      tl.fromTo(
-        resolvedWordRef.current,
-        { color: '#ffffff' },
-        { color: '#F3FF0B', ease: 'none' },
-        0.35
-      );
-
-      // The Gantt timeline draws in once the section is in view.
-      gsap.fromTo(
-        barRefs.current,
-        { width: '0%' },
-        {
-          width: (i) => `${STEPS[i].width}%`,
-          duration: 0.6,
-          ease: 'power2.out',
-          stagger: 0.2,
-          scrollTrigger: {
-            trigger: '.gantt-rows',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
       );
     }, sectionRef);
 
@@ -108,49 +126,50 @@ export default function SectionOneGap({ isPreloaded = false }) {
     <section
       id="work"
       ref={sectionRef}
-      className="section-viewport section-viewport--seamless bg-transparent px-6 md:px-14"
+      className="section-viewport section-viewport--seamless bg-transparent"
     >
-      <div className="max-w-6xl mx-auto w-full flex flex-col gap-10 md:gap-14">
-        <span className="gap-reveal text-xs font-mono uppercase tracking-widest text-[#F3FF0B] block">
-          [ 01 // ATELIER ]
+      <div className="w-[70vw] max-w-[calc(100vw-3rem)] mx-auto flex flex-col gap-10 md:gap-14">
+        <span className="gap-reveal-sub text-xs font-mono uppercase tracking-widest text-[#F3FF0B] block">
+          [ 01 // ON THE GROUND ]
         </span>
 
-        <div>
-          <span ref={unstableRef} className="title-gap-word gap-phrase-unstable block">
-            NOT AN AI DEMO.
+        <div className="hero-title flex flex-col items-start gap-1 font-['Clash_Grotesk_Variable',Georgia,serif] text-[clamp(2.35rem,8.5vw,3.4rem)] font-medium tracking-[-1px] md:tracking-[-1.5px] uppercase text-white leading-[1.05]">
+          <span ref={unstableRef} className="gap-title-item gap-phrase-unstable block">
+            THE BRIEF IS NOT THE WORK.
           </span>
-          <span className="gap-reveal title-gap-word gap-phrase-resolved block mt-2">A SYSTEM PEOPLE</span>
-          <span className="gap-reveal title-gap-word gap-phrase-resolved block">
-            CAN USE <span ref={resolvedWordRef}>TOMORROW.</span>
+          <span className="gap-title-item gap-phrase-resolved block">
+            THE WORK <span ref={resolvedWordRef} className="gap-word-tomorrow">SHOWS THE WAY.</span>
           </span>
         </div>
 
-        <p className="gap-reveal text-white/70 text-base sm:text-lg md:text-xl font-['Nimbus_Sans',sans-serif] tracking-tight max-w-xl">
-          Built around real people, real tools, and the decisions that make work move.
+        <p className="gap-reveal-sub text-white/85 text-sm sm:text-base font-['Nimbus_Sans',sans-serif] tracking-[-0.01em] leading-[1.5] md:leading-[1.6] max-w-xl">
+          We look past the request to find the workaround, the friction, and what needs to change.
         </p>
 
-        <div id="approach" className="gap-reveal pt-6 md:pt-10">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-medium tracking-tight uppercase leading-[1.05] text-white font-['Clash_Grotesk_Variable',sans-serif] mb-10 md:mb-12">
-            WE STAY WITH IT.
+        <div id="approach" className="pt-6 md:pt-10">
+          <h2 className="gap-reveal-sub text-xl sm:text-2xl md:text-3xl font-medium tracking-tight uppercase leading-[1.05] text-white font-['Clash_Grotesk_Variable',sans-serif] mb-8 md:mb-10">
+            OBSERVE. BUILD. RESHAPE.
           </h2>
 
-          <div className="gantt-rows">
-            {STEPS.map((step, i) => {
-              const isFinal = i === STEPS.length - 1;
-              return (
-                <div key={step.text} className="gantt-row">
-                  <p className={`gantt-label ${isFinal ? 'is-final' : ''}`}>{step.text}</p>
-                  <div className="gantt-track-col">
-                    <div className="gantt-track" />
-                    <div
-                      ref={(el) => (barRefs.current[i] = el)}
-                      className={`gantt-bar ${isFinal ? 'is-final' : ''}`}
-                      style={{ left: `${step.start}%` }}
-                    />
-                  </div>
+          <div className="flex flex-col divide-y divide-white/10 border-y border-white/10">
+            {PROCESS_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="gap-workflow-item py-8 md:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6 group hover:bg-white/[0.02] hover:pl-4 transition-all duration-300 cursor-pointer"
+              >
+                <div className="flex items-baseline gap-6 md:gap-8">
+                  <span className="text-2xl md:text-3xl font-mono font-medium text-[#F3FF0B] group-hover:scale-110 transition-transform duration-300">
+                    {item.step}
+                  </span>
+                  <h3 className="text-xl sm:text-2xl md:text-3xl font-medium text-white group-hover:text-[#F3FF0B] transition-colors font-['Clash_Grotesk_Variable',sans-serif]">
+                    {item.title}
+                  </h3>
                 </div>
-              );
-            })}
+                <p className="text-white/70 max-w-md text-sm md:text-base font-['Nimbus_Sans',sans-serif] leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

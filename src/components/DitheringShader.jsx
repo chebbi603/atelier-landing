@@ -22,9 +22,10 @@ const fragmentShaderSource = `
   uniform float u_scrollDarken; // scroll darkening intensity (0..1)
 
   // Curated color palette
-  const vec3 COL_BLACK = vec3(0.001, 0.002, 0.004);
-  const vec3 COL_TEAL  = vec3(0.14, 0.28, 0.34);  // Muted slate-teal
-  const vec3 COL_SAGE  = vec3(0.682, 0.741, 0.600); // #AEBD99 Sage accent
+  const vec3 COL_BLACK  = vec3(0.001, 0.002, 0.004);
+  const vec3 COL_BG_OFF = vec3(0.069, 0.188, 0.231); // HSL(196°, 54%, 15%)
+  const vec3 COL_TEAL   = vec3(0.14, 0.28, 0.34);    // Muted slate-teal
+  const vec3 COL_SAGE   = vec3(0.682, 0.741, 0.600); // #AEBD99 Sage accent
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -126,11 +127,9 @@ const fragmentShaderSource = `
     float tTeal = smoothstep(0.02 - u_hover * 0.02, 0.40 + u_hover * 0.10, finalLight);
     float tSage = smoothstep(0.32 - u_hover * 0.08, 0.78, finalLight);
 
+    // Shader background is pure black when visible
     vec3 color = mix(COL_BLACK, COL_TEAL, tTeal);
     color = mix(color, COL_SAGE, tSage);
-
-    // Smoothly blend to ambient black on scroll darkening
-    color = mix(color, COL_BLACK * 0.3, scrollDarkening * 0.85);
 
     // --- Zero-Flicker Smooth Continuous Film Grain Drift ---
     float tSlow = u_time * 0.06;
@@ -145,7 +144,11 @@ const fragmentShaderSource = `
     color = color * (1.0 + grainPattern * grainIntensity * 1.3) + vec3(grainPattern * grainIntensity * 0.3);
     color *= (1.0 - shadowDarkening * 0.12);
 
-    gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+    // Canvas alpha fades when shader scene is not visible (scrollDarkening active),
+    // revealing the HSL 196° 54 15 page background behind the shader canvas
+    float canvasAlpha = clamp(1.0 - scrollDarkening * 0.95, 0.0, 1.0);
+
+    gl_FragColor = vec4(clamp(color, 0.0, 1.0), canvasAlpha);
   }
 `;
 
@@ -191,7 +194,7 @@ function DitheringShader({ isHovered = false, isPreloaded = false, scrollProgres
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: true });
     if (!gl) return;
 
     const vs = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);

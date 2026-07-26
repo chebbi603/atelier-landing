@@ -21,12 +21,18 @@
   .title-gap-word {
     display: block;
     font-family: var(--font-heading);
-    font-size: clamp(2.6rem, 9.5vw, 7rem);
+    font-size: clamp(2.35rem, 8.5vw, 3.4rem);
     font-weight: 500;
-    line-height: 0.98;
-    letter-spacing: -0.03em;
+    line-height: 1.05;
+    letter-spacing: -1px;
     text-transform: uppercase;
     color: #ffffff;
+  }
+
+  @media (min-width: 768px) {
+    .title-gap-word {
+      letter-spacing: -1.5px;
+    }
   }
 
   /* Starts sharp and fully legible; scrolls into a dissolve, not a resolve. */
@@ -41,31 +47,39 @@
     color: #ffffff;
   }
 
-  /* --- Scene Two: Minimal Gantt-style timeline — one row per step, so bars
-     never share a lane and can't overlap each other. --- */
+  .gap-word {
+    display: inline-block;
+    will-change: transform, opacity, filter;
+  }
+
+  .gap-word-tomorrow {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-weight: 500;
+    color: var(--color-accent-lime);
+    text-shadow: 0 0 28px rgba(243, 255, 11, 0.4);
+    letter-spacing: -0.03em;
+  }
+
+  /* --- Scene Two: Skewed Big Bold Gantt Chart (matching CTA aesthetics) --- */
   .gantt-rows {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 0;
+    width: 100%;
   }
 
-  .gantt-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  @media (min-width: 640px) {
-    .gantt-row {
-      grid-template-columns: 200px 1fr;
-      gap: 1.5rem;
-    }
-  }
-
-  .gantt-track-col {
+  .gantt-row-single {
     position: relative;
-    height: 34px;
+    width: 100%;
+    height: 72px;
+    margin-top: -1px;
+  }
+
+  @media (min-width: 768px) {
+    .gantt-row-single {
+      height: 94px;
+    }
   }
 
   .gantt-track {
@@ -74,46 +88,61 @@
     left: 0;
     right: 0;
     height: 1px;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.12);
     transform: translateY(-50%);
   }
 
-  .gantt-bar {
+  .gantt-bar-skewed {
     position: absolute;
-    top: 50%;
-    height: 28px;
+    top: 0;
+    bottom: 0;
     width: 0%;
-    transform: translateY(-50%);
+    transform: skewX(-25deg);
     border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.04);
-    border-radius: 0;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    overflow: hidden;
+    will-change: width;
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   }
 
   @media (min-width: 768px) {
-    .gantt-bar {
-      height: 34px;
+    .gantt-bar-skewed {
+      padding: 0 2.25rem;
     }
   }
 
-  .gantt-bar.is-final {
-    border-color: var(--color-accent-lime);
-    background: rgba(243, 255, 11, 0.12);
-    box-shadow: 0 0 16px rgba(243, 255, 11, 0.35);
+  .gantt-bar-skewed:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.7);
   }
 
-  .gantt-label {
+  .gantt-bar-text {
+    display: inline-block;
+    transform: skewX(25deg);
     font-family: var(--font-heading);
-    font-size: clamp(1rem, 1.6vw, 1.2rem);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: rgba(255, 255, 255, 0.55);
+    font-size: clamp(1.1rem, 2.8vw, 1.85rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+    white-space: nowrap;
   }
 
-  .gantt-label.is-final {
-    color: var(--color-accent-lime);
+  .gantt-bar-skewed.is-final {
+    border-color: var(--color-accent-lime);
+    background: #F3FF0B;
+    box-shadow: 0 0 32px rgba(243, 255, 11, 0.35);
   }
 
-  /* --- Closing: the Atelier wordmark, echoed as a quiet fade, not an interactive object --- */
+  .gantt-bar-skewed.is-final .gantt-bar-text {
+    color: #000000;
+  }
+
+  /* --- Closing: the Atelier wordmark with interactive cursor spotlight reveal --- */
   .closing-slash {
     position: absolute;
     top: 46%;
@@ -122,9 +151,17 @@
     width: 85vw;
     height: auto;
     transform: translate(-50%, -50%);
-    opacity: 0;
     pointer-events: none;
     user-select: none;
+  }
+
+  .closing-slash-base {
+    opacity: 0;
+  }
+
+  .closing-slash-spotlight {
+    z-index: 1;
+    will-change: opacity, mask-image, filter;
   }
 
   @media (prefers-reduced-motion: reduce) {

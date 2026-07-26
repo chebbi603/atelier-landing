@@ -32,6 +32,7 @@ export default function App() {
     });
 
     lenis.stop(); // Lock scroll initially during preloading
+    window.lenis = lenis;
     setLenisInstance(lenis);
 
     lenis.on('scroll', ScrollTrigger.update);
@@ -104,7 +105,7 @@ export default function App() {
   };
 
   return (
-    <div className="page bg-black text-white selection:bg-[#F3FF0B] selection:text-black">
+    <div className="page bg-[hsl(198, 66%, 7%)] text-white selection:bg-[#F3FF0B] selection:text-black">
       {/* Shared atmosphere layer: fixed full-page, sits behind every section */}
       <div className="atmosphere-layer fixed inset-0 z-0 pointer-events-none">
         <DitheringShader

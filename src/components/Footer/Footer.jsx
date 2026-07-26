@@ -44,6 +44,11 @@ export default function Footer({ isPreloaded = false, isHeroFooter = false }) {
           <span>{siteConfig.locationLabel}</span>
         </div>
 
+        {/* Center Tagline */}
+        <div className="footer-item hidden sm:flex items-center opacity-0 text-white/40">
+          <span>BUILT CLOSE TO THE WORK</span>
+        </div>
+
         {/* Right Item */}
         <div className="footer-socials flex items-center gap-6 opacity-0">
           <a

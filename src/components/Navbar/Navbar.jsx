@@ -1,15 +1,18 @@
 import React, { useRef, useEffect, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const navStamps = [
-  { label: 'WORK', href: '#work' },
-  { label: 'APPROACH', href: '#approach' },
+  { label: 'HOME', href: '#top' },
+  { label: 'ABOUT', href: '#work' },
   { label: 'CONTACT', href: '#contact' },
 ];
 
 export default function Navbar({ isPreloaded = false, isLightSurging = false }) {
   const navRef = useRef(null);
-  const [activeStamp, setActiveStamp] = useState('WORK');
+  const [activeStamp, setActiveStamp] = useState('HOME');
 
   useEffect(() => {
     if (!isPreloaded) return;
@@ -32,38 +35,91 @@ export default function Navbar({ isPreloaded = false, isLightSurging = false }) 
       );
     }, navRef);
 
-    // Section Observer for Active Nav Highlight
-    const sectionIds = ['work', 'approach', 'contact'];
-    const sectionElements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
+    const updateActiveSection = () => {
+      const scrollY = window.scrollY || (window.lenis ? window.lenis.scroll : 0);
+      const viewportHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
 
-    const observerCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const match = navStamps.find(
-            (stamp) => stamp.href === `#${entry.target.id}`
-          );
-          if (match) {
-            setActiveStamp(match.label);
-          }
+      // 1. Near top -> HOME
+      if (scrollY < 180) {
+        setActiveStamp('HOME');
+        return;
+      }
+
+      // 2. Near bottom of page -> CONTACT
+      if (scrollY + viewportHeight >= docHeight - 100) {
+        setActiveStamp('CONTACT');
+        return;
+      }
+
+      const contactEl = document.getElementById('contact');
+      if (contactEl) {
+        const rect = contactEl.getBoundingClientRect();
+        if (rect.top <= viewportHeight * 0.5) {
+          setActiveStamp('CONTACT');
+          return;
         }
-      });
+      }
+
+      const workEl = document.getElementById('work');
+      if (workEl) {
+        const rect = workEl.getBoundingClientRect();
+        if (rect.top <= viewportHeight * 0.6) {
+          setActiveStamp('ABOUT');
+          return;
+        }
+      }
+
+      setActiveStamp('HOME');
     };
 
-    const observer = new IntersectionObserver(observerCallback, {
-      root: null,
-      rootMargin: '-30% 0px -40% 0px',
-      threshold: 0.1,
-    });
+    updateActiveSection();
 
-    sectionElements.forEach((el) => observer.observe(el));
+    if (window.lenis) {
+      window.lenis.on('scroll', updateActiveSection);
+    }
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection, { passive: true });
 
     return () => {
       ctx.revert();
-      observer.disconnect();
+      if (window.lenis) {
+        window.lenis.off('scroll', updateActiveSection);
+      }
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
     };
   }, [isPreloaded]);
+
+  const handleNavClick = (e, href, label) => {
+    e.preventDefault();
+    setActiveStamp(label);
+    if (href === '#top' || href === '#') {
+      if (window.lenis) {
+        window.lenis.scrollTo(0, { duration: 1.2 });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+    const target = document.querySelector(href);
+    if (target) {
+      if (window.lenis) {
+        window.lenis.scrollTo(target, { duration: 1.2 });
+      } else {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
+  const handleLogoClick = (e) => {
+    e.preventDefault();
+    if (window.lenis) {
+      window.lenis.scrollTo(0, { duration: 1.2 });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const activeColor = 'text-[#F3FF0B]';
   const inactiveColor = isLightSurging ? 'text-black/65 hover:text-black' : 'text-white/60 hover:text-white';
@@ -76,7 +132,8 @@ export default function Navbar({ isPreloaded = false, isLightSurging = false }) 
       {/* Brand Logo */}
       <a
         href="#top"
-        className="nav-brand flex items-center transition-opacity duration-300 hover:opacity-85 opacity-0"
+        onClick={handleLogoClick}
+        className="nav-brand flex items-center transition-opacity duration-300 hover:opacity-85 opacity-0 cursor-pointer"
         aria-label="Atelier Home"
       >
         <img
@@ -94,8 +151,8 @@ export default function Navbar({ isPreloaded = false, isLightSurging = false }) 
             <a
               key={stamp.label}
               href={stamp.href}
-              onClick={() => setActiveStamp(stamp.label)}
-              className={`nav-stamp-item transition-all duration-300 text-xs md:text-[0.85rem] tracking-widest leading-snug block opacity-0 ${
+              onClick={(e) => handleNavClick(e, stamp.href, stamp.label)}
+              className={`nav-stamp-item transition-all duration-300 text-xs md:text-[0.85rem] tracking-widest leading-snug block opacity-0 cursor-pointer ${
                 isActive
                   ? `${activeColor} font-extrabold opacity-100 translate-x-[-2px]`
                   : `${inactiveColor} hover:opacity-100 font-semibold`

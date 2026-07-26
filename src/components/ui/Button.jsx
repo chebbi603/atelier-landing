@@ -28,8 +28,25 @@ export default function Button({
   );
 
   if (href) {
+    const isAnchor = href.startsWith('#');
+
+    const handleAnchorClick = (e) => {
+      if (onClick) onClick(e);
+      if (isAnchor) {
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          if (window.lenis) {
+            window.lenis.scrollTo(target, { duration: 1.2 });
+          } else {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      }
+    };
+
     return (
-      <a href={href} className={`${combinedClassName} group`} {...props}>
+      <a href={href} onClick={handleAnchorClick} className={`${combinedClassName} group`} {...props}>
         {content}
       </a>
     );

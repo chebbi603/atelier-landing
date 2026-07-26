@@ -190,14 +190,14 @@ export default function Hero({ isPreloaded = false, onHoverChange, scrollProgres
 
             <div className="hero-sub-scroll-wrapper">
               <p className="hero-sub text-sm sm:text-base md:text-[clamp(0.95rem,1.4vw,1.1rem)] font-normal text-white/85 leading-[1.5] md:leading-[1.6] tracking-[-0.01em] font-['Nimbus_Sans',sans-serif] opacity-0">
-                Atelier builds AI systems around the work that already matters.
+                Atelier embeds with teams to see how work really happens—then builds AI-native tools that make it better.
               </p>
             </div>
 
             <div className="hero-tag-scroll-wrapper w-full">
               <div className="hero-tag opacity-0 mt-1">
                 <span className="text-sm sm:text-base md:text-[clamp(0.95rem,1.4vw,1.1rem)] font-medium text-[#F3FF0B] font-['Nimbus_Sans',sans-serif] tracking-[-0.01em] block select-none">
-                  From a hard problem to a working system.
+                  CLOSE TO THE WORK.
                 </span>
               </div>
             </div>
@@ -212,11 +212,11 @@ export default function Hero({ isPreloaded = false, onHoverChange, scrollProgres
                 onMouseLeave={() => setIsButtonHovered(false)}
               >
                 <Button href={siteConfig.contactDestination} className="w-full">
-                  Start a conversation
+                  START A CONVERSATION
                 </Button>
               </div>
               <Button href="#approach" variant="outline" className="w-full">
-                How we work
+                HOW WE WORK
               </Button>
             </div>
           </div>
