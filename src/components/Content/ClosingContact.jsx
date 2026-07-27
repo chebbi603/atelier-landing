@@ -7,6 +7,7 @@ import siteConfig from '../../config/siteConfig';
 export default function ClosingContact({ onHoverChange, isPreloaded }) {
   const sectionRef = useRef(null);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50, isHovered: false });
+  const [isBtnHovered, setIsBtnHovered] = useState(false);
 
   const handleMouseMove = (e) => {
     if (!sectionRef.current) return;
@@ -110,21 +111,34 @@ export default function ClosingContact({ onHoverChange, isPreloaded }) {
       onMouseLeave={handleMouseLeave}
       className="section-viewport bg-transparent min-h-screen relative overflow-hidden"
     >
-      {/* Quiet background Atelier wordmark with parallax depth */}
+      {/* 1. Quiet background Atelier wordmark with parallax depth */}
       <img src="/atelier outline.svg" alt="" aria-hidden="true" className="closing-slash closing-slash-base" />
 
-      {/* Interactive Hover Spotlight with matching parallax depth */}
+      {/* 2. Interactive Cursor Spotlight layer (follows mouse around section) */}
       <img
         src="/atelier outline.svg"
         alt=""
         aria-hidden="true"
         className="closing-slash closing-slash-spotlight"
         style={{
-          opacity: mousePos.isHovered ? 0.95 : 0,
+          opacity: mousePos.isHovered && !isBtnHovered ? 0.95 : 0,
           maskImage: `radial-gradient(circle 260px at ${mousePos.x}% ${mousePos.y}%, black 0%, transparent 80%)`,
           WebkitMaskImage: `radial-gradient(circle 260px at ${mousePos.x}% ${mousePos.y}%, black 0%, transparent 80%)`,
           transition: 'opacity 0.35s ease',
           filter: 'drop-shadow(0 0 20px rgba(243, 255, 11, 0.45))',
+        }}
+      />
+
+      {/* 3. Dedicated Full-Logo Glow layer (smoothly fades in on button hover) */}
+      <img
+        src="/atelier outline.svg"
+        alt=""
+        aria-hidden="true"
+        className="closing-slash closing-slash-glow"
+        style={{
+          opacity: isBtnHovered ? 1 : 0,
+          transition: 'opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), filter 0.85s cubic-bezier(0.16, 1, 0.3, 1)',
+          filter: 'drop-shadow(0 0 35px rgba(243, 255, 11, 0.75))',
         }}
       />
 
@@ -136,8 +150,14 @@ export default function ClosingContact({ onHoverChange, isPreloaded }) {
 
         <div
           className="closing-reveal w-full sm:w-[260px]"
-          onMouseEnter={() => onHoverChange?.(true)}
-          onMouseLeave={() => onHoverChange?.(false)}
+          onMouseEnter={() => {
+            setIsBtnHovered(true);
+            onHoverChange?.(true);
+          }}
+          onMouseLeave={() => {
+            setIsBtnHovered(false);
+            onHoverChange?.(false);
+          }}
         >
           <Button href={siteConfig.contactDestination} className="w-full">
             LET&rsquo;S TALK
