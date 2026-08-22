@@ -1,4 +1,5 @@
 import React, { useState, useEffect, memo } from 'react';
+import siteConfig from '../../config/siteConfig';
 
 const slideImages = [
   './slides/slide-1.png',
@@ -30,12 +31,13 @@ export default memo(function HeroSlashSlideshow({
   };
 
   return (
-    <div
+    <a
+      href={siteConfig.contactDestination}
       className={`hero-slash-container hero-center-slash ${isHovered && !isScrolling ? 'is-hovered' : ''} ${isScrolling ? 'is-scroll-active' : ''}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       style={{ pointerEvents: isScrolling ? 'none' : 'auto' }}
-      aria-label="Interactive slash showcase"
+      aria-label="Start a conversation via email"
     >
       <div className="hero-slash-frame">
         {/* Counter-skewed container for upright picture rendering */}
@@ -51,6 +53,11 @@ export default memo(function HeroSlashSlideshow({
           <div className="hero-slash-overlay" />
         </div>
       </div>
-    </div>
+      <span className="hero-slash-connector" aria-hidden="true" />
+      <span className="hero-slash-hint">
+        <span className="hero-slash-hint-dot" aria-hidden="true" />
+        Say hello
+      </span>
+    </a>
   );
 });

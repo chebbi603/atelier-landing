@@ -126,11 +126,11 @@ export default function SectionOneGap({ isPreloaded = false }) {
     <section
       id="work"
       ref={sectionRef}
-      className="section-viewport section-viewport--seamless bg-transparent"
+      className="section-viewport bg-transparent"
     >
       <div className="w-[70vw] max-w-[calc(100vw-3rem)] mx-auto flex flex-col gap-10 md:gap-14">
         <span className="gap-reveal-sub text-xs font-mono uppercase tracking-widest text-[#F3FF0B] block">
-          [ 01 // ON THE GROUND ]
+          [ 02 // ON THE GROUND ]
         </span>
 
         <div className="hero-title flex flex-col items-start gap-1 font-['Clash_Grotesk_Variable',Georgia,serif] text-[clamp(2.35rem,8.5vw,3.4rem)] font-medium tracking-[-1px] md:tracking-[-1.5px] uppercase text-white leading-[1.05]">

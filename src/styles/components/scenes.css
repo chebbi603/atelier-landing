@@ -61,6 +61,13 @@
     letter-spacing: -0.03em;
   }
 
+  /* --- In The Field: supplied slash-mark illustration --- */
+  .field-illustration {
+    width: clamp(220px, 22vw, 340px);
+    height: auto;
+    filter: drop-shadow(0 0 24px rgba(243, 255, 11, 0.35));
+  }
+
   /* --- Scene Two: Skewed Big Bold Gantt Chart (matching CTA aesthetics) --- */
   .gantt-rows {
     display: flex;

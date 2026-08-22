@@ -7,6 +7,7 @@ import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
 import DitheringShader from './components/DitheringShader';
 import SectionOneGap from './components/Content/SectionOneGap';
+import InTheField from './components/Content/InTheField';
 import ClosingContact from './components/Content/ClosingContact';
 import './styles/index.css';
 
@@ -84,7 +85,7 @@ export default function App() {
     // one ScrollTrigger instead of one per section, picking up right where
     // Hero's own pin leaves off (1.0) and easing back open toward Closing.
     const trigger = ScrollTrigger.create({
-      trigger: '#work',
+      trigger: '#field',
       start: 'top top',
       endTrigger: '#contact',
       end: 'bottom bottom',
@@ -124,6 +125,7 @@ export default function App() {
       />
 
       {/* Restructured Below-Hero Architecture — all share the atmosphere layer above */}
+      <InTheField isPreloaded={isPreloaded} />
       <SectionOneGap isPreloaded={isPreloaded} />
       <ClosingContact onHoverChange={setIsButtonHovered} isPreloaded={isPreloaded} />
     </div>
