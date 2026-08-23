@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Analytics } from '@vercel/analytics/react';
 import Preloader from './components/Preloader/Preloader';
 import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
@@ -128,6 +129,7 @@ export default function App() {
       <InTheField isPreloaded={isPreloaded} />
       <SectionOneGap isPreloaded={isPreloaded} />
       <ClosingContact onHoverChange={setIsButtonHovered} isPreloaded={isPreloaded} />
+      <Analytics />
     </div>
   );
 }
